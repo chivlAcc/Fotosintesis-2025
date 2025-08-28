@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Lab Fotosintesis - Siklus Siklik & Non-Siklik</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes photon-680 {
+            0% { transform: translateY(100px); opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(-100px); opacity: 0; }
+        }
+        @keyframes photon-700 {
+            0% { transform: translateY(120px); opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(-80px); opacity: 0; }
+        }
+        @keyframes electron-flow {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(100px); }
+        }
+        .photon-680 {
+            animation: photon-680 3s linear infinite;
+            background: rgba(255, 100, 100, 0.7);
+        }
+        .photon-700 {
+            animation: photon-700 3.5s linear infinite;
+            background: rgba(180, 60, 60, 0.7);
+        }
+        .electron {
+            animation: electron-flow 4s linear infinite;
+        }
+        .photo-system {
+            transition: all 0.3s ease;
+        }
+        .info-card {
+            transition: all 0.3s ease;
+            opacity: 0;
+            height: 0;
+            overflow: hidden;
+        }
+        .info-card.active {
+            opacity: 1;
+            height: auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto px-4 py-8">
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-green-700">Virtual Lab Fotosintesis</h1>
+            <h2 class="text-xl text-green-600">Siklus Siklik dan Non-Siklik dengan Fotosistem II (680nm) & I (700nm)</h2>
+        </header>
+
+        <div class="flex flex-col lg:flex-row gap-6">
+            <!-- Panel Kontrol -->
+            <div class="w-full lg:w-1/3 bg-white p-6 rounded-lg shadow-md">
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-2">Kontrol Intensitas Cahaya</h3>
+                    <input type="range" min="0" max="100" value="70" id="light-intensity" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                    <div id="intensity-value" class="text-center mt-1 text-blue-600">70%</div>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-2">Jenis Fotosintesis</h3>
+                    <div class="flex space-x-2">
+                        <button id="btn-noncyclic" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50">
+                            Non-Siklik
+                        </button>
+                        <button id="btn-cyclic" class="px-4 py-2 bg-purple-500 text-white rounded hover:bg-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-opacity-50">
+                            Siklik
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="p-4 bg-gray-100 rounded-lg cursor-pointer info-trigger" data-target="info-psi">
+                        <h4 class="font-medium flex items-center">
+                            <span class="w-4 h-4 bg-red-500 rounded-full mr-2"></span>
+                            Fotosistem II (PSII)
+                        </h4>
+                        <div id="info-psi" class="info-card">
+                            <p class="mt-2 text-sm text-gray-700">
+                                Fotosistem II menyerap cahaya dengan panjang gelombang 680nm. Mengandung pigmen klorofil a (P680) yang menyerap cahaya merah, mentransfer energi ke molekul penerima elektron utama.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-gray-100 rounded-lg cursor-pointer info-trigger" data-target="info-psi2">
+                        <h4 class="font-medium flex items-center">
+                            <span class="w-4 h-4 bg-red-800 rounded-full mr-2"></span>
+                            Fotosistem I (PSI)
+                        </h4>
+                        <div id="info-psi2" class="info-card">
+                            <p class="mt-2 text-sm text-gray-700">
+                                Fotosistem I menyerap cahaya dengan panjang gelombang 700nm. Mengandung pigmen klorofil a (P700) yang mengoksidasi plastosianin dan mereduksi feredoksin.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-gray-100 rounded-lg cursor-pointer info-trigger" data-target="info-noncyclic">
+                        <h4 class="font-medium">Fotosintesis Non-Siklik</h4>
+                        <div id="info-noncyclic" class="info-card">
+                            <p class="mt-2 text-sm text-gray-700">
+                                Jalur non-siklik melibatkan kedua fotosistem (II dan I) dalam transfer elektron dari air ke NADP+, menghasilkan ATP, NADPH, dan oksigen.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-gray-100 rounded-lg cursor-pointer info-trigger" data-target="info-cyclic">
+                        <h4 class="font-medium">Fotosintesis Siklik</h4>
+                        <div id="info-cyclic" class="info-card">
+                            <p class="mt-2 text-sm text-gray-700">
+                                Jalur siklik hanya menggunakan Fotosistem I, dengan elektron kembali ke sitokrom b6f, menghasilkan ATP tambahan tanpa menghasilkan NADPH atau oksigen.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Visualisasi -->
+            <div class="w-full lg:w-2/3 bg-white p-6 rounded-lg shadow-md">
+                <div class="relative h-96 bg-gradient-to-b from-blue-50 to-green-50 rounded-lg overflow-hidden mb-4" id="visualization-area">
+                    <div class="absolute top-0 left-1/4 w-32 h-32 rounded-full bg-yellow-100 shadow-lg flex items-center justify-center photo-system" id="psi">
+                        <div class="w-16 h-16 rounded-full bg-red-500 flex items-center justify-center text-white font-bold">
+                            PSII
+                        </div>
+                        <div id="photon-beam-680" class="absolute bottom-0 w-1 h-0 mx-auto left-1/2 transform -translate-x-1/2"></div>
+                    </div>
+
+                    <div class="absolute top-0 right-1/4 w-32 h-32 rounded-full bg-yellow-100 shadow-lg flex items-center justify-center photo-system" id="psi2">
+                        <div class="w-16 h-16 rounded-full bg-red-800 flex items-center justify-center text-white font-bold">
+                            PSI
+                        </div>
+                        <div id="photon-beam-700" class="absolute bottom-0 w-1 h-0 mx-auto left-1/2 transform -translate-x-1/2"></div>
+                    </div>
+
+                    <div class="absolute top-[150px] left-1/4 w-1/2 h-1 bg-gray-300"></div>
+                    <div class="absolute top-48 left-[calc(25%+32px)] w-12 h-4 bg-blue-200 rounded-full electron"></div>
+                    
+                    <div id="water-splitting" class="absolute bottom-4 left-1/4 transform -translate-x-1/2 text-center">
+                        <div class="w-16 h-16 rounded-full bg-blue-200 flex items-center justify-center mx-auto mb-2">
+                            <span>2H₂O</span>
+                        </div>
+                    </div>
+
+                    <div id="nadp-reduction" class="absolute bottom-4 right-1/4 transform translate-x-1/2 text-center">
+                        <div class="w-16 h-16 rounded-full bg-green-200 flex items-center justify-center mx-auto">
+                            <span>NADP⁺</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-100 p-4 rounded-lg">
+                    <h3 class="font-semibold mb-2">Output Proses</h3>
+                    <div class="grid grid-cols-3 gap-4 text-center">
+                        <div class="p-2 bg-white rounded">
+                            <div class="text-sm text-gray-500">ATP</div>
+                            <div class="font-bold" id="atp-count">0</div>
+                        </div>
+                        <div class="p-2 bg-white rounded">
+                            <div class="text-sm text-gray-500">NADPH</div>
+                            <div class="font-bold" id="nadph-count">0</div>
+                        </div>
+                        <div class="p-2 bg-white rounded">
+                            <div class="text-sm text-gray-500">O₂</div>
+                            <div class="font-bold" id="oxygen-count">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const intensitySlider = document.getElementById('light-intensity');
+            const intensityValue = document.getElementById('intensity-value');
+            const btnNoncyclic = document.getElementById('btn-noncyclic');
+            const btnCyclic = document.getElementById('btn-cyclic');
+            const visualizationArea = document.getElementById('visualization-area');
+            const psi = document.getElementById('psi');
+            const psi2 = document.getElementById('psi2');
+            let currentMode = 'noncyclic';
+            let intensity = 70;
+            let outputs = { atp: 0, nadph: 0, oxygen: 0 };
+
+            // Info card toggle
+            document.querySelectorAll('.info-trigger').forEach(item => {
+                item.addEventListener('click', function() {
+                    const targetId = this.getAttribute('data-target');
+                    const target = document.getElementById(targetId);
+                    target.classList.toggle('active');
+                });
+            });
+
+            // Mode selection
+            btnNoncyclic.addEventListener('click', function() {
+                currentMode = 'noncyclic';
+                btnNoncyclic.classList.add('bg-blue-600', 'text-white');
+                btnNoncyclic.classList.remove('bg-blue-500');
+                btnCyclic.classList.add('bg-purple-500');
+                btnCyclic.classList.remove('bg-purple-600', 'text-white');
+                updateVisualization();
+            });
+
+            btnCyclic.addEventListener('click', function() {
+                currentMode = 'cyclic';
+                btnCyclic.classList.add('bg-purple-600', 'text-white');
+                btnCyclic.classList.remove('bg-purple-500');
+                btnNoncyclic.classList.add('bg-blue-500');
+                btnNoncyclic.classList.remove('bg-blue-600', 'text-white');
+                updateVisualization();
+            });
+
+            // Light intensity control
+            intensitySlider.addEventListener('input', function() {
+                intensity = this.value;
+                intensityValue.textContent = `${intensity}%`;
+                updateVisualization();
+            });
+
+            function updateVisualization() {
+                // Update photon beams
+                const beam680 = document.getElementById('photon-beam-680');
+                const beam700 = document.getElementById('photon-beam-700');
+                
+                beam680.innerHTML = '';
+                beam700.innerHTML = '';
+                
+                const photonCount = Math.floor(intensity / 10);
+                
+                // Create photons for PSII (680nm)
+                for (let i = 0; i < photonCount; i++) {
+                    const photon = document.createElement('div');
+                    photon.className = 'photon-680 rounded-full w-2 h-2 absolute';
+                    photon.style.left = '50%';
+                    photon.style.bottom = '0';
+                    photon.style.animationDelay = `${i * 0.2}s`;
+                    beam680.appendChild(photon);
+                }
+                
+                // Create photons for PSI (700nm) - only in non-cyclic mode
+                if (currentMode === 'noncyclic') {
+                    for (let i = 0; i < photonCount; i++) {
+                        const photon = document.createElement('div');
+                        photon.className = 'photon-700 rounded-full w-2 h-2 absolute';
+                        photon.style.left = '50%';
+                        photon.style.bottom = '0';
+                        photon.style.animationDelay = `${i * 0.3}s`;
+                        beam700.appendChild(photon);
+                    }
+                }
+
+                // Calculate outputs based on intensity and mode
+                calculateOutputs();
+            }
+
+            function calculateOutputs() {
+                // Simulate output production based on intensity and mode
+                const baseRate = intensity / 10;
+                
+                if (currentMode === 'noncyclic') {
+                    outputs.atp = Math.round(baseRate * 1.5);
+                    outputs.nadph = Math.round(baseRate);
+                    outputs.oxygen = Math.round(baseRate * 0.5);
+                } else {
+                    outputs.atp = Math.round(baseRate * 2);
+                    outputs.nadph = 0;
+                    outputs.oxygen = 0;
+                }
+                
+                // Update output displays
+                document.getElementById('atp-count').textContent = outputs.atp;
+                document.getElementById('nadph-count').textContent = outputs.nadph;
+                document.getElementById('oxygen-count').textContent = outputs.oxygen;
+            }
+
+            // Initialize with non-cyclic mode
+            updateVisualization();
+        });
+    </script>
+</body>
+</html>
